@@ -116,17 +116,24 @@ def page_background(night):
            f'{stars}{rays}<circle cx="1380" cy="90" r="160" fill="url(#g)"/>{body}'
            f'<rect y="820" width="1600" height="80" fill="{"#0C3C01" if night else "#A2AC82"}" opacity=".4"/>{trees}'
            f'{scenery(night, 1600, 900, 0.95)}</svg>')
-    page, title, muted = ("#2E2D1D", "#F1F2ED", "#A2AC82") if night else ("#F1F2ED", "#0C3C01", "#5B6D49")
-    bar = "rgba(46,45,29,.94)" if night else "rgba(241,242,237,.94)"
+    page, title, muted = ("#2E2D1D", "#F1F2ED", "#A2AC82") if night else ("#F1F2ED", "#000000", "#1a1a1a")
+    bar = "rgba(46,45,29,.94)" if night else "rgba(241,242,237,.96)"
+    panel = "rgba(46,45,29,.78)" if night else "rgba(241,242,237,.9)"
     css = f"""
     .stApp{{background:{page} url('data:image/svg+xml;utf8,{quote(svg)}') no-repeat bottom / cover fixed;}}
-    .block-container{{padding-top:3.2rem}}
+    .block-container{{padding-top:3.2rem;background:{panel};border-radius:14px}}
     .topbar{{display:flex;align-items:center;gap:12px;margin-bottom:6px}}
     .topbar b{{font-size:1.6rem;line-height:1.1;color:{title}}} .topbar span{{display:block;font-size:.85rem;color:{muted}}}
     .stTabs [data-baseweb="tab-list"]{{gap:2px;border-bottom:2px solid #A2AC82;position:sticky;top:3rem;z-index:50;
         background:{bar};backdrop-filter:blur(4px);flex-wrap:wrap}}
     .stTabs [data-baseweb="tab"]{{font-weight:600;padding:.55rem 1rem}}
     .stTabs [data-baseweb="tab-highlight"]{{background:#5B6D49;height:3px}}"""
+    if not night:  # black text by day so everything is easy to read
+        css += """
+        .stApp,.stApp p,.stApp label,.stApp li,.stApp h1,.stApp h2,.stApp h3,.stApp h4,.stApp td,
+        [data-testid="stMarkdownContainer"],[data-testid="stMetricValue"],[data-testid="stMetricLabel"],
+        [data-testid="stCaptionContainer"],[data-testid="stWidgetLabel"],.stTabs [data-baseweb="tab"]{color:#000000 !important}
+        .stTabs [aria-selected="true"]{color:#0C3C01 !important}"""
     if night:
         css += """
         .stApp p,.stApp label,.stApp li,.stApp h1,.stApp h2,.stApp h3,.stApp h4,
@@ -319,6 +326,22 @@ with outlook:
 night_flags = []
 with nightcheck:
     st.write("Looks at 22:00 to 06:00 and flags rooms that use more than they should for 3 hours or more.")
+    st.info("""**How the night check works**
+
+1. It takes each room's readings from 22:00 to 06:00.
+2. The neural network says how much that room should use at each of those hours, using the forecast temperature and a nearly empty campus.
+3. If a room uses 0.5 kWh or more above that for 3 hours or more, it is flagged.
+4. The safety rules still apply. A room with people inside, a broken sensor or a server room is never suggested for shutdown.
+
+Night waste is the easiest to save because nobody is affected: lights, fans and AC left on after everyone has gone home.""")
+    with st.expander("What the columns mean and what is assumed"):
+        st.markdown("""
+- **Night kWh** is what the room used over the 8 night hours, and **Expected kWh** is what the model says it should have used.
+- **Excess kWh** is the part above expected. The ₹ figure uses ₹8 per kWh and the CO2 figure uses 0.82 kg per kWh.
+- **Hours over** counts the night hours that were 0.5 kWh or more above expected.
+- **What to do** is a suggestion. A person approves it from the Alerts tab or the Block map.
+- The sample data has a few rooms left on overnight so you can see it work. To test with your own data, upload a CSV with rows for hours 22 to 23 and 0 to 5 in the sidebar.
+- Expected use is an estimate from synthetic training data, so treat small differences with care.""")
     temps, humid, _ = forecast()
     by = {(r.room, r.hour): r for r in data.itertuples()}
     tot_act, tot_exp = [0.0] * 8, [0.0] * 8
@@ -445,3 +468,4 @@ with roadmap:
 with howto:
     st.write("How one reading travels through the system. Click a box, or walk through the main path.")
     components.html(flowchart_html(night), height=860)
+
