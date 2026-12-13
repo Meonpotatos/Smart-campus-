@@ -2,7 +2,7 @@
 
 PAGE = """
 <style>
- *{box-sizing:border-box} body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:#2E2D1D}
+ *{box-sizing:border-box} body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:#000}
  #wrap{display:flex;gap:16px;flex-wrap:wrap;background:linear-gradient(160deg,#F1F2ED,#e4e8d9);border:1px solid #A2AC82;border-radius:14px;padding:14px}
  #left{flex:2 1 500px;min-width:300px} #right{flex:1 1 230px;min-width:220px}
  svg{width:100%;height:auto;display:block} .bar{display:flex;gap:8px;margin-bottom:8px;align-items:center;flex-wrap:wrap}
@@ -20,9 +20,9 @@ PAGE = """
  <svg id="f" viewBox="0 0 800 780" role="img" aria-label="Flowchart of how the project works"></svg></div>
  <div id="right"><div id="panel"></div></div></div>
 <script>
-const NIGHT=__NIGHT__;if(NIGHT)document.body.className="night";const LINE=NIGHT?"#F1F2ED":"#2E2D1D";
-const KIND={in:["#A2AC82","#2E2D1D","#5B6D49"],proc:["#5B6D49","#F1F2ED","#0C3C01"],dec:["#F1F2ED","#0C3C01","#0C3C01"],
- stop:["#2E2D1D","#F1F2ED","#2E2D1D"],ok:["#0C3C01","#F1F2ED","#0C3C01"],side:["#e4e8d9","#2E2D1D","#5B6D49"]};
+const NIGHT=__NIGHT__;if(NIGHT)document.body.className="night";const LINE=NIGHT?"#F1F2ED":"#000000";
+const KIND={in:["#A2AC82","#000000","#5B6D49"],proc:["#5B6D49","#F1F2ED","#0C3C01"],dec:["#F1F2ED","#000000","#0C3C01"],
+ stop:["#2E2D1D","#F1F2ED","#2E2D1D"],ok:["#0C3C01","#F1F2ED","#0C3C01"],side:["#e4e8d9","#000000","#5B6D49"]};
 const N={
  t:{k:"in",x:20,y:15,w:140,h:50,t:"Timetable\\nclass, exam",d:"Is a class or exam scheduled in this room right now?",f:"table in the dashboard"},
  o:{k:"in",x:175,y:15,w:140,h:50,t:"Room occupancy\\npeople inside",d:"How many people are in the room. If the sensor is offline this stays unknown and is never treated as zero.",f:"calculator.py"},
@@ -74,3 +74,4 @@ step(0);
 
 def flowchart_html(night=False):
     return PAGE.replace("__NIGHT__", "true" if night else "false")
+
