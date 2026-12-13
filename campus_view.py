@@ -6,7 +6,7 @@ from scenery import scenery
 
 PAGE = """
 <style>
- *{box-sizing:border-box} body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:#2E2D1D}
+ *{box-sizing:border-box} body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:#000}
  #wrap{display:flex;gap:16px;flex-wrap:wrap;background:linear-gradient(160deg,#F1F2ED,#e4e8d9);
   border:1px solid #A2AC82;border-radius:14px;padding:14px}
  #left{flex:2 1 480px;min-width:300px} #right{flex:1 1 240px;min-width:220px}
@@ -40,7 +40,7 @@ PAGE = """
  <div class="key" id="key"></div></div>
  <div id="right"><div id="panel"></div></div></div>
 <script>
-const ROOMS=__DATA__;const NIGHT=__NIGHT__,INK=NIGHT?"#F1F2ED":"#2E2D1D";if(NIGHT)document.body.className="night";
+const ROOMS=__DATA__;const NIGHT=__NIGHT__,INK=NIGHT?"#F1F2ED":"#000000";if(NIGHT)document.body.className="night";
 const LOOK={active:["In use","#5B6D49"],protected:["Protected, always on","#0C3C01"],idle:["Idle, normal","#F1F2ED"],
  waste:["Wasting power","#e0a030"],unknown:["Sensor offline","#A2AC82"]};
 const BG={"MV Block":[2,0,8,2.2],"Lab Block":[0,4.5,5.5,2.2],"BSN Block":[7,4.5,6.5,2.2]};
