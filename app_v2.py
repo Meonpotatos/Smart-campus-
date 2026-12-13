@@ -1,4 +1,5 @@
 """Campus resource dashboard. Run with:  python -m streamlit run app_v2.py"""
+import html
 import importlib
 from urllib.parse import quote
 
@@ -96,29 +97,38 @@ st.set_page_config(page_title="Smart Campus Operations", page_icon="🌿", layou
 
 
 def page_background(night):
-    """Sun or moon, clouds, birds and a tree line behind the app, plus the top bar and tab styling."""
-    leaf = ("#0C3C01", "#2f4a26") if night else ("#5B6D49", "#A2AC82")
+    """Solid sun or moon, clouds, birds, hills and trees behind the app, plus top bar and tab styling."""
+    from urllib.parse import quote
+    palette = ("#0C3C01", "#2f4a26", "#1d3a12") if night else ("#5B6D49", "#A2AC82", "#0C3C01")
+    trunk = "#14130c" if night else "#2E2D1D"
     trees = "".join(
-        f'<rect x="{x - 3}" y="{y}" width="6" height="{r + 20}" fill="#14130c" opacity=".5"/>'
-        f'<circle cx="{x}" cy="{y}" r="{r}" fill="{leaf[i % 2]}" opacity="{.8 if night else .5}"/>'
-        for i, (x, y, r) in enumerate((40 + i * 95, 800 - (i % 3) * 14, 38 + (i % 4) * 8) for i in range(17)))
-    glow = "#ffffff" if night else "#f7e6a0"
-    rays = "".join(f'<polygon points="1380,90 {680 + k * 150},900 {740 + k * 150},900" fill="{"#ffffff" if night else "#f3d46b"}" opacity=".07"/>'
+        f'<rect x="{x - 5}" y="{y}" width="10" height="{r + 70}" fill="{trunk}"/>'
+        f'<circle cx="{x}" cy="{y}" r="{r}" fill="{palette[i % 3]}"/>'
+        f'<circle cx="{x + 16}" cy="{y - 12}" r="{r * .68:.0f}" fill="{palette[(i + 1) % 3]}"/>'
+        for i, (x, y, r) in enumerate((30 + i * 90, 780 - (i % 3) * 16, 52 + (i % 4) * 10) for i in range(18)))
+    hills = (f'<path d="M0 690 Q300 610 600 680 T1200 660 T1600 680 V900 H0Z" fill="{"#0C3C01" if night else "#A2AC82"}"/>'
+             f'<path d="M0 770 Q400 720 800 770 T1600 760 V900 H0Z" fill="{"#16250f" if night else "#5B6D49"}"/>')
+    glow = "#ffffff" if night else "#fff3b0"
+    ray = "#ffffff" if night else "#f4c542"
+    rays = "".join(f'<polygon points="1380,100 {620 + k * 170},900 {700 + k * 170},900" fill="{ray}" opacity="{.10 if night else .16}"/>'
                    for k in range(6))
-    stars = "".join(f'<circle cx="{(i * 193) % 1600}" cy="{20 + (i * 71) % 380}" r="{1.5 + (i % 3) * .8}" fill="#F1F2ED" opacity="{.4 + (i % 4) * .15}"/>'
-                    for i in range(60)) if night else ""
-    body = ('<circle cx="1380" cy="90" r="48" fill="#F1F2ED"/><circle cx="1365" cy="80" r="9" fill="#dcddd2"/>'
-            '<circle cx="1397" cy="104" r="11" fill="#dcddd2"/><circle cx="1392" cy="70" r="6" fill="#dcddd2"/>'
-            if night else '<circle cx="1380" cy="90" r="52" fill="#f2cf5b" opacity=".85"/>')
+    stars = "".join(f'<circle cx="{(i * 193) % 1600}" cy="{20 + (i * 71) % 420}" r="{1.8 + (i % 3) * .9}" fill="#F1F2ED" opacity="{.55 + (i % 4) * .15:.2f}"/>'
+                    for i in range(70)) if night else ""
+    body = ('<circle cx="1380" cy="100" r="62" fill="#F1F2ED"/><circle cx="1360" cy="86" r="11" fill="#d6d8cb"/>'
+            '<circle cx="1402" cy="118" r="14" fill="#d6d8cb"/><circle cx="1398" cy="76" r="8" fill="#d6d8cb"/>'
+            if night else '<circle cx="1380" cy="100" r="68" fill="#f4c542"/>')
+    sky = ("#232318", "#16250f") if night else ("#b7d3c2", "#F1F2ED")
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">'
-           f'<defs><radialGradient id="g"><stop offset="0" stop-color="{glow}" stop-opacity=".7"/>'
+           f'<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{sky[0]}"/>'
+           f'<stop offset="1" stop-color="{sky[1]}"/></linearGradient>'
+           f'<radialGradient id="g"><stop offset="0" stop-color="{glow}" stop-opacity=".95"/>'
            f'<stop offset="1" stop-color="{glow}" stop-opacity="0"/></radialGradient></defs>'
-           f'{stars}{rays}<circle cx="1380" cy="90" r="160" fill="url(#g)"/>{body}'
-           f'<rect y="820" width="1600" height="80" fill="{"#0C3C01" if night else "#A2AC82"}" opacity=".4"/>{trees}'
-           f'{scenery(night, 1600, 900, 0.95)}</svg>')
+           f'<rect width="1600" height="900" fill="url(#sk)"/>{stars}{rays}'
+           f'<circle cx="1380" cy="100" r="230" fill="url(#g)"/>{body}{hills}'
+           f'{scenery(night, 1600, 900, 0.95)}{trees}</svg>')
     page, title, muted = ("#2E2D1D", "#F1F2ED", "#A2AC82") if night else ("#F1F2ED", "#000000", "#1a1a1a")
     bar = "rgba(46,45,29,.94)" if night else "rgba(241,242,237,.96)"
-    panel = "rgba(46,45,29,.78)" if night else "rgba(241,242,237,.9)"
+    panel = "rgba(35,35,24,.62)" if night else "rgba(241,242,237,.6)"
     css = f"""
     .stApp{{background:{page} url('data:image/svg+xml;utf8,{quote(svg)}') no-repeat bottom / cover fixed;}}
     .block-container{{padding-top:3.2rem;background:{panel};border-radius:14px}}
@@ -134,7 +144,7 @@ def page_background(night):
         [data-testid="stMarkdownContainer"],[data-testid="stMetricValue"],[data-testid="stMetricLabel"],
         [data-testid="stCaptionContainer"],[data-testid="stWidgetLabel"],.stTabs [data-baseweb="tab"]{color:#000000 !important}
         .stTabs [aria-selected="true"]{color:#0C3C01 !important}"""
-    if night:
+    else:
         css += """
         .stApp p,.stApp label,.stApp li,.stApp h1,.stApp h2,.stApp h3,.stApp h4,
         [data-testid="stMetricValue"],[data-testid="stMetricLabel"],[data-testid="stCaptionContainer"]{color:#F1F2ED !important}
@@ -142,7 +152,12 @@ def page_background(night):
         [data-testid="stVerticalBlockBorderWrapper"]{border-color:#5B6D49 !important}
         .stTabs [data-baseweb="tab"]{color:#F1F2ED} .stButton button,.stDownloadButton button{background:#2E2D1D;color:#F1F2ED;border-color:#A2AC82}
         [data-baseweb="input"],[data-baseweb="select"]>div{background:#2E2D1D !important}
-        [data-baseweb="input"] input,[data-baseweb="select"] *{color:#F1F2ED !important} .stApp a{color:#A2AC82 !important}"""
+        [data-baseweb="input"] input,[data-baseweb="select"] *{color:#F1F2ED !important} .stApp a{color:#A2AC82 !important}
+        .stApp [data-testid="stMetricDelta"]{background:rgba(241,242,237,.18) !important;border-radius:999px;padding:0 8px}
+        .stApp [data-testid="stMetricDelta"] *{color:#F1F2ED !important}"""
+    # message boxes keep their pale colours in both modes, so their text must stay dark
+    css += """
+    .stApp [data-testid="stAlert"] *,.stApp [data-testid="stAlertContainer"] *{color:#1b1b1b !important}"""
     st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
     st.markdown('<div class="topbar"><svg width="38" height="38" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#5B6D49"/>'
                 '<path d="M9 25 C9 14 18 9 28 9 C28 20 21 27 10 26 Z" fill="#F1F2ED"/></svg>'
@@ -155,6 +170,15 @@ mode = st.sidebar.radio("Appearance", ["Day", "Night", "Auto"], horizontal=True,
 _hour = st.session_state.get("hour", 11)
 night = mode == "Night" or (mode == "Auto" and (_hour < 6 or _hour >= 19))
 page_background(night)
+
+
+def notice(kind, text):
+    """A coloured message box with text that is readable in both day and night."""
+    look = {"error": ("#fde3b8", "#000000", "#e0a030", "#4a3510"), "success": ("#dcead0", "#000000", "#5B6D49", "#16360f"),
+            "info": ("#e4e8d9", "#000000", "#A2AC82", "#2E2D1D")}[kind]
+    bg, fg = (look[3], "#F1F2ED") if night else (look[0], look[1])
+    st.markdown(f'<div style="background:{bg};color:{fg};border-left:6px solid {look[2]};padding:.7rem 1rem;'
+                f'border-radius:8px;margin:.4rem 0">{html.escape(text)}</div>', unsafe_allow_html=True)
 
 
 @st.cache_data(ttl=600)
@@ -239,14 +263,15 @@ with energy:
             wasting = [r for r in mine if status[r["id"]] == "waste"]
             excess = sum(results[r["id"]]["waste_kwh"] for r in wasting)
             block_alerts[block] = [(r["name"], results[r["id"]]["waste_kwh"]) for r in wasting]
-            st.metric("Avoidable waste", f"{excess:.2f} kWh", f"₹{excess * 8:.0f}", delta_color="off")
+            st.metric("Avoidable waste", f"{excess:.2f} kWh")
+            st.caption(f"About ₹{excess * 8:.0f} per hour")
             st.write(f"{sum(status[r['id']] in ('active', 'protected') for r in mine)} in use, "
                      f"{sum(status[r['id']] == 'idle' for r in mine)} idle, {len(wasting)} wasting, "
                      f"{sum(status[r['id']] == 'unknown' for r in mine)} sensor offline")
             for r in wasting:
                 res = results[r["id"]]
                 key = f"{r['id']}|{res['actual_kwh']}|{hour}"
-                st.error(f"{r['name']}: wasting {res['waste_kwh']:.2f} kWh")
+                notice("error", f"{r['name']}: wasting {res['waste_kwh']:.2f} kWh")
                 if key in st.session_state.log:
                     st.write(f"{st.session_state.log[key]} (simulated)")
                 else:
@@ -285,10 +310,10 @@ with water:
     st.bar_chart(pd.DataFrame({"Hour": range(len(litres)), "Litres": litres}), x="Hour", y="Litres")
     leak = resources.find_leak(litres, people)
     if leak["leak"]:
-        st.error(f"{washroom}: possible leak. Water ran for {len(leak['hours'])} hours in a row "
+        notice("error", f"{washroom}: possible leak. Water ran for {len(leak['hours'])} hours in a row "
                  f"with nobody inside ({leak['litres']} litres). Send maintenance to check.")
     else:
-        st.success(f"{washroom}: no continuous drain found.")
+        notice("success", f"{washroom}: no continuous drain found.")
 
 with solar:
     st.write("Which roof can best offset its block's always-on load?")
@@ -304,7 +329,7 @@ with solar:
                       "Covered %": plan["coverage_pct"], "Yearly saving ₹": round(usable * sun * 365 * 8)})
     ranked = pd.DataFrame(plans).sort_values("Yearly saving ₹", ascending=False)
     st.dataframe(ranked, hide_index=True)
-    st.success(f"Install first on {ranked.iloc[0]['Block']}: largest yearly saving.")
+    notice("success", f"Install first on {ranked.iloc[0]['Block']}: largest yearly saving.")
     st.caption("Estimate only. Panels make nothing at night, so full offset assumes net metering.")
 
 with outlook:
@@ -326,7 +351,8 @@ with outlook:
 night_flags = []
 with nightcheck:
     st.write("Looks at 22:00 to 06:00 and flags rooms that use more than they should for 3 hours or more.")
-    st.info("""**How the night check works**
+    with st.container(border=True):
+        st.markdown("""**How the night check works**
 
 1. It takes each room's readings from 22:00 to 06:00.
 2. The neural network says how much that room should use at each of those hours, using the forecast temperature and a nearly empty campus.
@@ -377,12 +403,13 @@ Night waste is the easiest to save because nobody is affected: lights, fans and 
     total_excess = sum(f["Excess kWh"] for f in night_flags)
     a, b, c = st.columns(3)
     a.metric("Rooms flagged", len(night_flags))
-    b.metric("Excess tonight", f"{total_excess:.1f} kWh", f"₹{total_excess * 8:.0f}", delta_color="off")
+    b.metric("Excess tonight", f"{total_excess:.1f} kWh")
+    b.caption(f"About ₹{total_excess * 8:.0f}")
     c.metric("CO2", f"{total_excess * 0.82:.1f} kg")
     if night_flags:
         st.dataframe(pd.DataFrame(night_flags).sort_values("Excess kWh", ascending=False), hide_index=True)
     else:
-        st.success("No room is using extra power overnight.")
+        notice("success", "No room is using extra power overnight.")
     st.line_chart(pd.DataFrame({"Hour (24 = midnight)": [h if h >= 22 else h + 24 for h in NIGHT_HOURS],
                                 "Actual kWh": tot_act, "Expected kWh": tot_exp}),
                   x="Hour (24 = midnight)", y=["Actual kWh", "Expected kWh"])
@@ -407,7 +434,7 @@ with alerts:
                         [f"Water flowed for {len(leak['hours'])} hours with nobody inside", f"About {leak['litres']} litres",
                          "Please send maintenance to check"]))
     if not pending:
-        st.success("Nothing needs attention right now.")
+        notice("success", "Nothing needs attention right now.")
     for key, title, lines in pending:
         msg = f"Smart Campus alert\n{title}\n" + "\n".join(lines) + "\nPlease check and approve any switch-off."
         with st.container(border=True):
@@ -468,4 +495,5 @@ with roadmap:
 with howto:
     st.write("How one reading travels through the system. Click a box, or walk through the main path.")
     components.html(flowchart_html(night), height=860)
+
 
